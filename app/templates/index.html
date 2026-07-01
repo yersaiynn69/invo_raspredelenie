@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvoTaxi Router</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header>
+    <h1>InvoTaxi Router</h1>
+    <p class="subtitle">Локальная маршрутизация социального такси — Атырау</p>
+  </header>
+
+  <main>
+  <section id="upload-section" class="card">
+    <h2>1. Загрузка файлов</h2>
+    <div class="upload-grid">
+      <div class="dropzone" id="drivers-dropzone">
+        <p>Файл водителей (.xlsx)</p>
+        <input type="file" id="drivers-file" accept=".xlsx,.xls" hidden>
+        <button type="button" class="btn secondary" onclick="document.getElementById('drivers-file').click()">Выбрать</button>
+        <span class="file-name" id="drivers-name">—</span>
+      </div>
+      <div class="dropzone" id="orders-dropzone">
+        <p>Файл заказов (.xlsx)</p>
+        <input type="file" id="orders-file" accept=".xlsx,.xls" hidden>
+        <button type="button" class="btn secondary" onclick="document.getElementById('orders-file').click()">Выбрать</button>
+        <span class="file-name" id="orders-name">—</span>
+      </div>
+    </div>
+    <button type="button" class="btn primary" id="upload-btn" disabled>Загрузить и проверить</button>
+    <div id="upload-status" class="status"></div>
+  </section>
+
+  <section id="config-section" class="card">
+    <h2>2. Параметры</h2>
+    <form id="config-form" class="config-grid">
+      <label>Сервис-тайм (мин)<input type="number" name="service_time_min" min="1" max="60"></label>
+      <label>Окно времени ± (мин)<input type="number" name="time_window_slack" min="1" max="60"></label>
+      <label>Порог простоя (мин)<input type="number" name="idle_gap_threshold_min" min="1" max="180"></label>
+      <label>Макс. расстояние заказа (км)<input type="number" name="max_sane_city_distance_km" min="10" max="200" step="1"></label>
+      <label>Извилистость дорог<input type="number" name="road_winding_factor" min="1" max="3" step="0.05"></label>
+      <label>Средняя скорость (км/ч)<input type="number" name="avg_speed_kmh" min="5" max="80" step="1"></label>
+      <label>Радиусы (км, через запятую)<input type="text" name="radii_km" placeholder="2, 5, 10, 999"></label>
+      <label>Старый мост lat<input type="number" name="old_bridge_lat" step="0.0001"></label>
+      <label>Старый мост lon<input type="number" name="old_bridge_lon" step="0.0001"></label>
+      <label>Новый мост lat<input type="number" name="new_bridge_lat" step="0.0001"></label>
+      <label>Новый мост lon<input type="number" name="new_bridge_lon" step="0.0001"></label>
+      <label>BBox lat min<input type="number" name="bbox_lat_min" step="0.01"></label>
+      <label>BBox lat max<input type="number" name="bbox_lat_max" step="0.01"></label>
+      <label>BBox lon min<input type="number" name="bbox_lon_min" step="0.01"></label>
+      <label>BBox lon max<input type="number" name="bbox_lon_max" step="0.01"></label>
+    </form>
+    <button type="button" class="btn secondary" id="save-config-btn">Сохранить параметры</button>
+  </section>
+
+  <section id="anomalies-section" class="card hidden">
+    <h2>3. Аномалии координат</h2>
+    <p class="hint">Точки вне bounding box Атырау. Исправьте координаты или подтвердите расчёт.</p>
+    <div class="table-wrap">
+      <table id="anomalies-table">
+        <thead>
+          <tr>
+            <th>Тип</th><th>ID</th><th>Поле</th><th>Широта</th><th>Долгота</th><th>Метка</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="route-section" class="card">
+    <h2>4. Маршрутизация</h2>
+    <button type="button" class="btn primary" id="route-btn" disabled>Построить маршруты</button>
+    <div id="route-stats" class="stats-bar"></div>
+  </section>
+
+  <section id="results-section" class="card hidden">
+    <h2>5. Результат</h2>
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="summary">Сводка по водителям</button>
+      <button type="button" class="tab" data-tab="detail">Детальный маршрут</button>
+    </div>
+    <div class="filter-bar">
+      <label>Фильтр по водителю
+        <select id="driver-filter"><option value="">Все</option></select>
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table id="results-table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <button type="button" class="btn primary" id="export-btn">Скачать Excel</button>
+  </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
